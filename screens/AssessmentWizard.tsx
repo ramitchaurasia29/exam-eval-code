@@ -17,7 +17,7 @@ const SUBTITLE: Record<Step, string> = {
   paper: "Upload the question paper, then confirm the extracted questions and marks.",
   "answer-key": "Generate the key with AI, or upload the key you prepared. Approve it to continue.",
   rubric: "Review the marking criteria for each question and approve the rubric.",
-  sheets: "Upload students' answer sheets. Evaluation starts as soon as copies are mapped.",
+  sheets: "Upload one bulk PDF for the whole class, or add a single student's copy. Evaluation starts as soon as copies are mapped.",
 };
 
 /** The whole create-assessment journey in one place: details → paper → key → rubric → answer sheets. */

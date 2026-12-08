@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   FileCheck2,
+  FilePenLine,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -118,6 +119,7 @@ function useNav(): NavGroup[] {
         title: "Exam Evaluator",
         items: [
           { to: "/teacher/assessments", label: "My exams", icon: ClipboardList, match: ["/teacher/assessments", "/assessments"] },
+          { to: "/teacher/papers", label: "Question Paper Generator", icon: FilePenLine, match: ["/teacher/papers"] },
         ],
       },
       {

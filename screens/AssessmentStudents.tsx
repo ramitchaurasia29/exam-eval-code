@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { FileUp, Upload } from "lucide-react";
 import { useStore } from "../data/store";
 import { BATCH_STAGES, EVAL_STAGES, EVAL_STATUS, VERIFY_STATUS, cohortOf, num, sheetTotal } from "../data/selectors";
@@ -18,7 +18,10 @@ export default function AssessmentStudents() {
   const [query, setQuery] = useState("");
   const [section, setSection] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const [upload, setUpload] = useState<{ mode: "bulk" | "individual"; studentId?: string } | null>(null);
+  const [params, setParams] = useSearchParams();
+  const initialUpload = params.get("upload");
+  const [upload, setUpload] = useState<{ mode: "bulk" | "individual"; studentId?: string } | null>(initialUpload === "bulk" || initialUpload === "individual" ? { mode: initialUpload } : null);
+  const closeUpload = () => { setUpload(null); if (params.has("upload")) { params.delete("upload"); setParams(params, { replace: true }); } };
 
   const cohort = useMemo(() => assessment ? cohortOf(assessment, state.students).slice().sort((a, b) => a.section.localeCompare(b.section) || a.roll - b.roll) : [], [assessment, state.students]);
   if (!assessment) return <EmptyState className="py-24" title="Exam not found" body="It may have been removed or the link may be out of date." action={<ButtonLink to={role === "admin" ? "/assessments" : "/teacher/assessments"}>Back to exams</ButtonLink>} />;
@@ -118,8 +121,8 @@ export default function AssessmentStudents() {
         })}</tbody>
       </Table>}
     </Panel>
-    <Drawer open={!!upload} onClose={() => setUpload(null)} title="Upload answer sheets" subtitle={`${assessment.name} · Class ${assessment.grade}`} width="lg">
-      {upload && <div className="p-5"><BulkUpload key={`${upload.mode}-${upload.studentId ?? ""}`} assessmentId={assessment.id} initialMode={upload.mode} initialStudentId={upload.studentId} onDone={() => setUpload(null)} onCancel={() => setUpload(null)} /></div>}
+    <Drawer open={!!upload} onClose={closeUpload} title="Upload answer sheets" subtitle={`${assessment.name} · Class ${assessment.grade}`} width="lg">
+      {upload && <div className="p-5"><BulkUpload key={`${upload.mode}-${upload.studentId ?? ""}`} assessmentId={assessment.id} initialMode={upload.mode} initialStudentId={upload.studentId} onDone={closeUpload} onCancel={closeUpload} /></div>}
     </Drawer>
   </Page>;
 }

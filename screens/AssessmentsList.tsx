@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ClipboardList, MoreHorizontal, Plus } from "lucide-react";
+import { ClipboardList, MoreHorizontal, Plus, Upload } from "lucide-react";
 import { useStore } from "../data/store";
 import { ASSESSMENT_STATUS, assessmentStatus, cohortOf, fmtDate, num } from "../data/selectors";
-import { Avatar, ButtonLink, EmptyState, IconButton, Menu, Page, PageHeader, Panel, SearchInput, Select, SkeletonRows, StatusText, Table, TableFooter, Td, Th, Tr, useFakeLoading } from "../components/ui";
+import { Avatar, Button, ButtonLink, EmptyState, IconButton, Menu, Page, PageHeader, Panel, SearchInput, Select, SkeletonRows, StatusText, Table, TableFooter, Td, Th, Tr, useFakeLoading } from "../components/ui";
 import type { AssessmentStatus } from "../data/types";
 
 const SETUP: AssessmentStatus[] = ["draft", "answer_key_pending", "rubric_pending"];
@@ -72,12 +72,15 @@ export default function AssessmentsList() {
                 const copies = state.sheets.filter((s) => s.assessmentId === a.id);
                 const verified = copies.filter((s) => s.verification === "verified").length;
                 const owner = state.users.find((u) => u.id === a.ownerId);
-                const canUpload = role === "admin" && a.answerKey.status === "approved" && a.rubric.status === "approved";
+                const canUpload = a.answerKey.status === "approved" && a.rubric.status === "approved";
                 const archive = () => { actions.archiveAssessment(a.id, !a.archived); actions.toast(a.archived ? "Exam restored" : "Exam archived", { undo: () => actions.archiveAssessment(a.id, !!a.archived) }); };
                 return <Tr key={a.id} onClick={() => navigate(`/assessments/${a.id}`)}>
                   <Td sticky className="max-w-72"><Link to={`/assessments/${a.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-medium text-ink hover:text-primary-ink">{a.name}</Link><span className="block text-xs text-ink-3">Class {a.grade} {a.sections.join(", ")}</span></Td>
                   <Td>{a.subject}</Td><Td>{a.type}</Td><Td>{fmtDate(a.examDate)}</Td><Td><StatusText {...ASSESSMENT_STATUS[status]} /></Td><Td align="right">{num(copies.length)}/{num(cohort)}</Td><Td align="right">{num(verified)}</Td><Td>{owner ? <span className="flex items-center gap-2"><Avatar name={owner.name} initials={owner.initials} size="sm" /><span>{owner.name}</span></span> : <span className="text-ink-4">—</span>}</Td>
-                  <Td><Menu trigger={(open) => <IconButton label="Exam actions" size="sm" onClick={open}><MoreHorizontal size={17} /></IconButton>} items={[{ label: "Open", onSelect: () => navigate(`/assessments/${a.id}`) }, ...(canUpload ? [{ label: "Upload answer sheets", onSelect: () => navigate(`/assessments/${a.id}/students`) }] : []), { label: a.archived ? "Restore" : "Archive", onSelect: archive, danger: !a.archived }]} /></Td>
+                  <Td><div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                    {canUpload && !a.archived && <Button size="sm" icon={<Upload size={14} />} onClick={() => navigate(`/assessments/${a.id}/students?upload=bulk`)}>Upload copies</Button>}
+                    <Menu trigger={(open) => <IconButton label="Exam actions" size="sm" onClick={open}><MoreHorizontal size={17} /></IconButton>} items={[{ label: "Open", onSelect: () => navigate(`/assessments/${a.id}`) }, ...(canUpload ? [{ label: "Bulk upload (all booklets)", onSelect: () => navigate(`/assessments/${a.id}/students?upload=bulk`) }, { label: "Upload single student copy", onSelect: () => navigate(`/assessments/${a.id}/students?upload=individual`) }] : []), { label: a.archived ? "Restore" : "Archive", onSelect: archive, danger: !a.archived }]} />
+                  </div></Td>
                 </Tr>;
               })}</tbody>
             </Table>

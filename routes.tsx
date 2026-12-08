@@ -29,6 +29,9 @@ import Notifications from "./screens/Notifications";
 import Reports from "./screens/Reports";
 import AuditLog from "./screens/AuditLog";
 import Settings from "./screens/Settings";
+import PaperList from "./screens/PaperList";
+import PaperGenerator from "./screens/PaperGenerator";
+import PaperView from "./screens/PaperView";
 
 function Home() {
   const { role } = useStore();
@@ -95,6 +98,9 @@ export default function AppRoutes() {
         {/* Teacher */}
         <Route path="/teacher" element={<TeacherDashboard />} />
         <Route path="/teacher/assessments" element={<AssessmentsList />} />
+        <Route path="/teacher/papers" element={<PaperList />} />
+        <Route path="/teacher/papers/new" element={<PaperGenerator />} />
+        <Route path="/teacher/papers/:id" element={<PaperView />} />
         <Route path="/teacher/answer-keys" element={<SetupList kind="answer-key" />} />
         <Route path="/teacher/rubrics" element={<SetupList kind="rubric" />} />
         <Route path="/teacher/pending" element={<TeacherCopies view="pending" />} />

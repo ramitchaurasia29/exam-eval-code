@@ -52,7 +52,7 @@ export default function AssessmentDetail() {
     processing: { label: "Processing", tone: "info" }, completed: { label: "Completed", tone: "success" }, partial: { label: "Partial", tone: "warning" }, failed: { label: "Failed", tone: "danger" }, paused: { label: "Paused", tone: "muted" },
   };
   const uploadReady = assessment.answerKey.status === "approved" && assessment.rubric.status === "approved";
-  const headActions = role === "admin" ? <><ButtonLink to={`/distribution?assessment=${assessment.id}`} icon={<Send size={15} />}>Send results</ButtonLink>{uploadReady && <ButtonLink to={`/assessments/${assessment.id}/students`} variant="primary" icon={<FileUp size={15} />}>Upload answer sheets</ButtonLink>}</> : <ButtonLink to="/teacher/pending" variant="primary" icon={<ClipboardCheck size={15} />}>Review copies</ButtonLink>;
+  const headActions = role === "admin" ? <><ButtonLink to={`/distribution?assessment=${assessment.id}`} icon={<Send size={15} />}>Send results</ButtonLink>{uploadReady && <ButtonLink to={`/assessments/${assessment.id}/students`} variant="primary" icon={<FileUp size={15} />}>Upload answer sheets</ButtonLink>}</> : <>{uploadReady && <ButtonLink to={`/assessments/${assessment.id}/students?upload=bulk`} icon={<FileUp size={15} />}>Upload answer sheets</ButtonLink>}<ButtonLink to="/teacher/pending" variant="primary" icon={<ClipboardCheck size={15} />}>Review copies</ButtonLink></>;
 
   return <Page wide>
     <AssessmentHeader assessment={assessment} tab="overview" actions={headActions} />

@@ -137,3 +137,9 @@ body {
   .qr-print-root > div { break-after: page; }
   .qr-print-root > div:last-child { break-after: auto; }
 }
+
+@media print {
+  body * { visibility: hidden !important; }
+  #paper-sheet, #paper-sheet * { visibility: visible !important; }
+  #paper-sheet { position: absolute; left: 0; top: 0; width: 100%; max-width: none; border: 0; box-shadow: none; padding: 0 12mm; }
+}
